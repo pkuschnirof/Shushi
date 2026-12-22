@@ -1,0 +1,95 @@
+{
+  "name": "dry blending plant",
+  "allowanceRelative": 3000,
+  "materials": [
+    { "id": "base-meal", "class": "bulk", "label": "base meal" },
+    { "id": "mineral-mix", "class": "bulk", "label": "mineral mix" },
+    { "id": "carrier", "class": "bulk", "label": "carrier" },
+    { "id": "sieve-return", "class": "bulk", "label": "oversize returned to the mixer" },
+    { "id": "premix", "class": "blend", "label": "mixed charge" },
+    { "id": "raw-pellet", "class": "blend", "label": "pellet before sizing" },
+    { "id": "pellet", "class": "goods", "label": "sized pellet" },
+    { "id": "dust", "class": "residue", "label": "dust taken off" },
+    { "id": "sweepings", "class": "residue", "label": "sweepings" }
+  ],
+  "sources": [
+    { "id": "weighbridge", "toleranceRelative": 2000, "label": "weighbridge" },
+    { "id": "bin-cell", "toleranceRelative": 7000, "label": "bin load cell" },
+    { "id": "batch-scale", "toleranceRelative": 3000, "label": "batch scale" },
+    { "id": "bag-count", "toleranceRelative": 20000, "label": "counted in bags" },
+    { "id": "floor-count", "toleranceRelative": 35000, "label": "counted on the floor" }
+  ],
+  "recipes": [
+    {
+      "id": "mix",
+      "inputs": [
+        { "material": "base-meal", "parts": 700, "locked": true },
+        { "material": "mineral-mix", "parts": 80, "locked": true },
+        { "material": "carrier", "parts": 120, "locked": true },
+        { "material": "sieve-return", "parts": 100 }
+      ],
+      "outputs": [
+        { "material": "premix", "parts": 996 },
+        { "material": "dust", "parts": 4, "locked": true }
+      ]
+    },
+    {
+      "id": "pelletise",
+      "inputs": [{ "material": "premix", "parts": 1000 }],
+      "outputs": [
+        { "material": "raw-pellet", "parts": 994 },
+        { "material": "sweepings", "parts": 6, "locked": true }
+      ]
+    },
+    {
+      "id": "size",
+      "inputs": [{ "material": "raw-pellet", "parts": 1000 }],
+      "outputs": [
+        { "material": "pellet", "parts": 890 },
+        { "material": "sieve-return", "parts": 105, "locked": true },
+        { "material": "dust", "parts": 5, "locked": true }
+      ]
+    }
+  ],
+  "nodes": [
+    { "id": "intake", "kind": "source", "label": "goods inwards" },
+    { "id": "bin-base", "kind": "store", "holds": ["base-meal"], "label": "base bin" },
+    { "id": "bin-mineral", "kind": "store", "holds": ["mineral-mix"], "label": "mineral bin" },
+    { "id": "bin-carrier", "kind": "store", "holds": ["carrier"], "label": "carrier bin" },
+    { "id": "mixer", "kind": "process", "recipe": "mix", "label": "mixer" },
+    { "id": "pelletiser", "kind": "process", "recipe": "pelletise", "label": "pelletiser" },
+    { "id": "sifter", "kind": "process", "recipe": "size", "label": "sifter" },
+    { "id": "return-bin", "kind": "store", "holds": ["sieve-return"], "label": "return bin" },
+    { "id": "goods", "kind": "sink", "label": "finished goods" },
+    { "id": "resale", "kind": "sink", "label": "material sold on" },
+    { "id": "skip", "kind": "sink", "loss": true, "label": "skip" }
+  ],
+  "streams": [
+    { "id": "in-base", "from": "intake", "to": "bin-base", "material": "base-meal" },
+    { "id": "in-mineral", "from": "intake", "to": "bin-mineral", "material": "mineral-mix" },
+    { "id": "in-carrier", "from": "intake", "to": "bin-carrier", "material": "carrier" },
+    { "id": "base-mixer", "from": "bin-base", "to": "mixer", "material": "base-meal" },
+    { "id": "mineral-mixer", "from": "bin-mineral", "to": "mixer", "material": "mineral-mix" },
+    { "id": "carrier-mixer", "from": "bin-carrier", "to": "mixer", "material": "carrier" },
+    { "id": "return-mixer", "from": "return-bin", "to": "mixer", "material": "sieve-return" },
+    { "id": "mixer-pelletiser", "from": "mixer", "to": "pelletiser", "material": "premix" },
+    { "id": "mixer-skip", "from": "mixer", "to": "skip", "material": "dust" },
+    { "id": "pelletiser-sifter", "from": "pelletiser", "to": "sifter", "material": "raw-pellet" },
+    { "id": "pelletiser-skip", "from": "pelletiser", "to": "skip", "material": "sweepings" },
+    { "id": "sifter-goods", "from": "sifter", "to": "goods", "material": "pellet" },
+    { "id": "sifter-return", "from": "sifter", "to": "return-bin", "material": "sieve-return" },
+    { "id": "sifter-skip", "from": "sifter", "to": "skip", "material": "dust" },
+    { "id": "return-resale", "from": "return-bin", "to": "resale", "material": "sieve-return" }
+  ],
+  "periods": [
+    { "id": "p1", "from": 0, "to": 720 },
+    { "id": "p2", "from": 720, "to": 1440 },
+    { "id": "p3", "from": 1440, "to": 2160 }
+  ],
+  "openings": [
+    { "node": "bin-base", "material": "base-meal", "grams": 240000000 },
+    { "node": "bin-mineral", "material": "mineral-mix", "grams": 28000000 },
+    { "node": "bin-carrier", "material": "carrier", "grams": 41000000 },
+    { "node": "return-bin", "material": "sieve-return", "grams": 9000000 }
+  ]
+}

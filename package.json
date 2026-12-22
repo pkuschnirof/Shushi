@@ -1,0 +1,40 @@
+{
+  "name": "shushi",
+  "version": "0.5.0",
+  "license": "Apache-2.0",
+  "type": "module",
+  "description": "Shushi -- a material balance engine. Plants, nodes, streams, recipes and measurement sources are declarative data; a closing reconciles redundant and inconsistent observations against conservation, and reports every gram against the node it left.",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test \"test/**/*.test.js\"",
+    "close": "node src/cli/close.js",
+    "observe": "node src/cli/observe.js",
+    "detect": "node src/cli/detect.js",
+    "attribute": "node src/cli/attribute.js",
+    "require": "node src/cli/require.js",
+    "conform": "node src/cli/conform.js",
+    "verify": "node src/cli/verify.js",
+    "baseline": "node src/cli/baseline.js",
+    "generate": "node src/cli/generate.js",
+    "emit": "node src/cli/emit.js"
+  },
+  "keywords": [
+    "material-balance",
+    "data-reconciliation",
+    "observability",
+    "exact-rational",
+    "manufacturing",
+    "deterministic"
+  ],
+  "files": [
+    "src",
+    "plants",
+    "profiles",
+    "docs",
+    "LICENSE",
+    "NOTICE",
+    "README.md"
+  ]
+}

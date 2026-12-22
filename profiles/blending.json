@@ -1,0 +1,26 @@
+{
+  "name": "blending",
+  "kinds": {
+    "source": "goods inwards",
+    "store": "bin",
+    "junction": "manifold",
+    "process": "stage",
+    "sink": "despatch"
+  },
+  "classes": {
+    "bulk": "bulk material",
+    "additive": "minor addition",
+    "blend": "charge",
+    "offcut": "oversize",
+    "goods": "sized product",
+    "residue": "dust and sweepings"
+  },
+  "figures": {
+    "taken": "charged",
+    "kept": "made",
+    "lost": "taken off",
+    "ratio": "yield",
+    "stock": "stock on hand",
+    "surplus": "sold on"
+  }
+}

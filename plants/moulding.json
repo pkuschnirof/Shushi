@@ -1,0 +1,143 @@
+{
+  "name": "moulding plant",
+  "allowanceRelative": 2500,
+  "materials": [
+    { "id": "resin-a", "class": "polymer", "label": "virgin polymer A" },
+    { "id": "resin-b", "class": "polymer", "label": "virgin polymer B" },
+    { "id": "masterbatch", "class": "additive", "label": "colour and additive" },
+    { "id": "feed-a", "class": "blend", "label": "press feed A" },
+    { "id": "feed-b", "class": "blend", "label": "press feed B" },
+    { "id": "regrind-a", "class": "polymer", "label": "ground polymer A" },
+    { "id": "regrind-b", "class": "polymer", "label": "ground polymer B" },
+    { "id": "sprue-a", "class": "offcut", "label": "runners from press 1" },
+    { "id": "sprue-b", "class": "offcut", "label": "runners from press 2" },
+    { "id": "crate", "class": "goods", "label": "crate" },
+    { "id": "lid", "class": "goods", "label": "lid" },
+    { "id": "purge", "class": "residue", "label": "purge" },
+    { "id": "fines", "class": "residue", "label": "fines and dust" }
+  ],
+  "sources": [
+    { "id": "weighbridge", "toleranceRelative": 2000, "label": "weighbridge" },
+    { "id": "silo-cell", "toleranceRelative": 6000, "label": "silo load cell" },
+    { "id": "hopper-cell", "toleranceRelative": 9000, "label": "hopper load cell" },
+    { "id": "belt-scale", "toleranceRelative": 15000, "label": "belt scale" },
+    { "id": "floor-count", "toleranceRelative": 30000, "label": "counted on the floor" }
+  ],
+  "recipes": [
+    {
+      "id": "blend-a",
+      "inputs": [
+        { "material": "resin-a", "parts": 880, "locked": true },
+        { "material": "regrind-a", "parts": 100 },
+        { "material": "masterbatch", "parts": 20, "locked": true }
+      ],
+      "outputs": [
+        { "material": "feed-a", "parts": 997 },
+        { "material": "fines", "parts": 3, "locked": true }
+      ]
+    },
+    {
+      "id": "blend-b",
+      "inputs": [
+        { "material": "resin-b", "parts": 900, "locked": true },
+        { "material": "regrind-b", "parts": 80 },
+        { "material": "masterbatch", "parts": 20, "locked": true }
+      ],
+      "outputs": [
+        { "material": "feed-b", "parts": 995 },
+        { "material": "fines", "parts": 5, "locked": true }
+      ]
+    },
+    {
+      "id": "mould-crate",
+      "inputs": [{ "material": "feed-a", "parts": 1000 }],
+      "outputs": [
+        { "material": "crate", "parts": 870 },
+        { "material": "sprue-a", "parts": 110, "locked": true },
+        { "material": "purge", "parts": 20, "locked": true }
+      ]
+    },
+    {
+      "id": "mould-lid",
+      "inputs": [{ "material": "feed-b", "parts": 1000 }],
+      "outputs": [
+        { "material": "lid", "parts": 905 },
+        { "material": "sprue-b", "parts": 85, "locked": true },
+        { "material": "purge", "parts": 10, "locked": true }
+      ]
+    },
+    {
+      "id": "grind-a",
+      "inputs": [{ "material": "sprue-a", "parts": 1000 }],
+      "outputs": [
+        { "material": "regrind-a", "parts": 990 },
+        { "material": "fines", "parts": 10, "locked": true }
+      ]
+    },
+    {
+      "id": "grind-b",
+      "inputs": [{ "material": "sprue-b", "parts": 1000 }],
+      "outputs": [
+        { "material": "regrind-b", "parts": 992 },
+        { "material": "fines", "parts": 8, "locked": true }
+      ]
+    }
+  ],
+  "nodes": [
+    { "id": "intake", "kind": "source", "label": "goods inwards" },
+    { "id": "silo-a", "kind": "store", "holds": ["resin-a"], "label": "silo A" },
+    { "id": "silo-b", "kind": "store", "holds": ["resin-b"], "label": "silo B" },
+    { "id": "additive", "kind": "store", "holds": ["masterbatch"], "label": "additive store" },
+    { "id": "blender-a", "kind": "process", "recipe": "blend-a", "label": "blender A" },
+    { "id": "blender-b", "kind": "process", "recipe": "blend-b", "label": "blender B" },
+    { "id": "press-1", "kind": "process", "recipe": "mould-crate", "label": "press 1" },
+    { "id": "press-2", "kind": "process", "recipe": "mould-lid", "label": "press 2" },
+    { "id": "granulator-a", "kind": "process", "recipe": "grind-a", "label": "granulator A" },
+    { "id": "granulator-b", "kind": "process", "recipe": "grind-b", "label": "granulator B" },
+    { "id": "bin-a", "kind": "store", "holds": ["regrind-a"], "label": "regrind bin A" },
+    { "id": "bin-b", "kind": "store", "holds": ["regrind-b"], "label": "regrind bin B" },
+    { "id": "goods", "kind": "sink", "label": "finished goods" },
+    { "id": "resale", "kind": "sink", "label": "material sold on" },
+    { "id": "skip", "kind": "sink", "loss": true, "label": "skip" }
+  ],
+  "streams": [
+    { "id": "in-resin-a", "from": "intake", "to": "silo-a", "material": "resin-a" },
+    { "id": "in-resin-b", "from": "intake", "to": "silo-b", "material": "resin-b" },
+    { "id": "in-masterbatch", "from": "intake", "to": "additive", "material": "masterbatch" },
+    { "id": "silo-a-blender", "from": "silo-a", "to": "blender-a", "material": "resin-a" },
+    { "id": "bin-a-blender", "from": "bin-a", "to": "blender-a", "material": "regrind-a" },
+    { "id": "additive-blender-a", "from": "additive", "to": "blender-a", "material": "masterbatch" },
+    { "id": "blender-a-press", "from": "blender-a", "to": "press-1", "material": "feed-a" },
+    { "id": "blender-a-skip", "from": "blender-a", "to": "skip", "material": "fines" },
+    { "id": "press-1-goods", "from": "press-1", "to": "goods", "material": "crate" },
+    { "id": "press-1-granulator", "from": "press-1", "to": "granulator-a", "material": "sprue-a" },
+    { "id": "press-1-skip", "from": "press-1", "to": "skip", "material": "purge" },
+    { "id": "granulator-a-bin", "from": "granulator-a", "to": "bin-a", "material": "regrind-a" },
+    { "id": "granulator-a-skip", "from": "granulator-a", "to": "skip", "material": "fines" },
+    { "id": "bin-a-resale", "from": "bin-a", "to": "resale", "material": "regrind-a" },
+    { "id": "silo-b-blender", "from": "silo-b", "to": "blender-b", "material": "resin-b" },
+    { "id": "bin-b-blender", "from": "bin-b", "to": "blender-b", "material": "regrind-b" },
+    { "id": "additive-blender-b", "from": "additive", "to": "blender-b", "material": "masterbatch" },
+    { "id": "blender-b-press", "from": "blender-b", "to": "press-2", "material": "feed-b" },
+    { "id": "blender-b-skip", "from": "blender-b", "to": "skip", "material": "fines" },
+    { "id": "press-2-goods", "from": "press-2", "to": "goods", "material": "lid" },
+    { "id": "press-2-granulator", "from": "press-2", "to": "granulator-b", "material": "sprue-b" },
+    { "id": "press-2-skip", "from": "press-2", "to": "skip", "material": "purge" },
+    { "id": "granulator-b-bin", "from": "granulator-b", "to": "bin-b", "material": "regrind-b" },
+    { "id": "granulator-b-skip", "from": "granulator-b", "to": "skip", "material": "fines" },
+    { "id": "bin-b-resale", "from": "bin-b", "to": "resale", "material": "regrind-b" }
+  ],
+  "periods": [
+    { "id": "p1", "from": 0, "to": 1440 },
+    { "id": "p2", "from": 1440, "to": 2880 },
+    { "id": "p3", "from": 2880, "to": 4320 },
+    { "id": "p4", "from": 4320, "to": 5760 }
+  ],
+  "openings": [
+    { "node": "silo-a", "material": "resin-a", "grams": 180000000 },
+    { "node": "silo-b", "material": "resin-b", "grams": 120000000 },
+    { "node": "additive", "material": "masterbatch", "grams": 4000000 },
+    { "node": "bin-a", "material": "regrind-a", "grams": 6000000 },
+    { "node": "bin-b", "material": "regrind-b", "grams": 4000000 }
+  ]
+}

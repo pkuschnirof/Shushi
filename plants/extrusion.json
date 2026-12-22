@@ -1,0 +1,90 @@
+{
+  "name": "film extrusion line",
+  "allowanceRelative": 1800,
+  "materials": [
+    { "id": "resin-c", "class": "polymer", "label": "virgin polymer C" },
+    { "id": "additive-c", "class": "additive", "label": "slip and antiblock" },
+    { "id": "regrind-c", "class": "polymer", "label": "ground trim" },
+    { "id": "melt", "class": "blend", "label": "extruded melt" },
+    { "id": "film", "class": "goods", "label": "wound film" },
+    { "id": "trim", "class": "offcut", "label": "edge trim" },
+    { "id": "fines", "class": "residue", "label": "fines and dust" },
+    { "id": "purge", "class": "residue", "label": "purge" }
+  ],
+  "sources": [
+    { "id": "weighbridge", "toleranceRelative": 2000, "label": "weighbridge" },
+    { "id": "silo-cell", "toleranceRelative": 5000, "label": "silo load cell" },
+    { "id": "gravimetric", "toleranceRelative": 4000, "label": "gravimetric feeder" },
+    { "id": "roll-scale", "toleranceRelative": 12000, "label": "roll scale" },
+    { "id": "floor-count", "toleranceRelative": 25000, "label": "counted on the floor" }
+  ],
+  "recipes": [
+    {
+      "id": "extrude",
+      "inputs": [
+        { "material": "resin-c", "parts": 880, "locked": true },
+        { "material": "regrind-c", "parts": 100 },
+        { "material": "additive-c", "parts": 20, "locked": true }
+      ],
+      "outputs": [
+        { "material": "melt", "parts": 996 },
+        { "material": "purge", "parts": 4, "locked": true }
+      ]
+    },
+    {
+      "id": "wind",
+      "inputs": [{ "material": "melt", "parts": 1000 }],
+      "outputs": [
+        { "material": "film", "parts": 880 },
+        { "material": "trim", "parts": 115, "locked": true },
+        { "material": "fines", "parts": 5, "locked": true }
+      ]
+    },
+    {
+      "id": "grind-trim",
+      "inputs": [{ "material": "trim", "parts": 1000 }],
+      "outputs": [
+        { "material": "regrind-c", "parts": 994 },
+        { "material": "fines", "parts": 6, "locked": true }
+      ]
+    }
+  ],
+  "nodes": [
+    { "id": "intake", "kind": "source", "label": "goods inwards" },
+    { "id": "silo-c", "kind": "store", "holds": ["resin-c"], "label": "silo C" },
+    { "id": "additive-store", "kind": "store", "holds": ["additive-c"], "label": "additive store" },
+    { "id": "extruder", "kind": "process", "recipe": "extrude", "label": "extruder" },
+    { "id": "winder", "kind": "process", "recipe": "wind", "label": "winder" },
+    { "id": "granulator", "kind": "process", "recipe": "grind-trim", "label": "trim granulator" },
+    { "id": "trim-bin", "kind": "store", "holds": ["regrind-c"], "label": "trim bin" },
+    { "id": "goods", "kind": "sink", "label": "finished goods" },
+    { "id": "resale", "kind": "sink", "label": "material sold on" },
+    { "id": "skip", "kind": "sink", "loss": true, "label": "skip" }
+  ],
+  "streams": [
+    { "id": "in-resin", "from": "intake", "to": "silo-c", "material": "resin-c" },
+    { "id": "in-additive", "from": "intake", "to": "additive-store", "material": "additive-c" },
+    { "id": "silo-extruder", "from": "silo-c", "to": "extruder", "material": "resin-c" },
+    { "id": "bin-extruder", "from": "trim-bin", "to": "extruder", "material": "regrind-c" },
+    { "id": "additive-extruder", "from": "additive-store", "to": "extruder", "material": "additive-c" },
+    { "id": "extruder-winder", "from": "extruder", "to": "winder", "material": "melt" },
+    { "id": "extruder-skip", "from": "extruder", "to": "skip", "material": "purge" },
+    { "id": "winder-goods", "from": "winder", "to": "goods", "material": "film" },
+    { "id": "winder-granulator", "from": "winder", "to": "granulator", "material": "trim" },
+    { "id": "winder-skip", "from": "winder", "to": "skip", "material": "fines" },
+    { "id": "granulator-bin", "from": "granulator", "to": "trim-bin", "material": "regrind-c" },
+    { "id": "granulator-skip", "from": "granulator", "to": "skip", "material": "fines" },
+    { "id": "bin-resale", "from": "trim-bin", "to": "resale", "material": "regrind-c" }
+  ],
+  "periods": [
+    { "id": "p1", "from": 0, "to": 480 },
+    { "id": "p2", "from": 480, "to": 960 },
+    { "id": "p3", "from": 960, "to": 1440 },
+    { "id": "p4", "from": 1440, "to": 1920 }
+  ],
+  "openings": [
+    { "node": "silo-c", "material": "resin-c", "grams": 90000000 },
+    { "node": "additive-store", "material": "additive-c", "grams": 3000000 },
+    { "node": "trim-bin", "material": "regrind-c", "grams": 5000000 }
+  ]
+}

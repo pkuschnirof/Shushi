@@ -1,0 +1,26 @@
+{
+  "name": "moulding",
+  "kinds": {
+    "source": "goods inwards",
+    "store": "silo or bin",
+    "junction": "header",
+    "process": "machine",
+    "sink": "despatch"
+  },
+  "classes": {
+    "polymer": "polymer",
+    "additive": "colour and additive",
+    "blend": "press feed",
+    "offcut": "runner and sprue",
+    "goods": "moulding",
+    "residue": "waste"
+  },
+  "figures": {
+    "taken": "charged",
+    "kept": "moulded",
+    "lost": "scrapped",
+    "ratio": "yield",
+    "stock": "stock on hand",
+    "surplus": "sold on"
+  }
+}

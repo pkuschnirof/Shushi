@@ -1,0 +1,26 @@
+{
+  "name": "extrusion",
+  "kinds": {
+    "source": "goods inwards",
+    "store": "silo or bin",
+    "junction": "header",
+    "process": "station",
+    "sink": "despatch"
+  },
+  "classes": {
+    "polymer": "polymer",
+    "additive": "slip and antiblock",
+    "blend": "melt",
+    "offcut": "edge trim",
+    "goods": "wound film",
+    "residue": "waste"
+  },
+  "figures": {
+    "taken": "fed",
+    "kept": "wound",
+    "lost": "scrapped",
+    "ratio": "yield",
+    "stock": "stock on hand",
+    "surplus": "sold on"
+  }
+}

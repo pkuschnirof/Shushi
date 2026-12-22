@@ -1,0 +1,97 @@
+name: CI
+
+# The engine has no dependencies, runtime or development: the suite is Node's own test runner and
+# every command is plain modules. `npm ci --ignore-scripts` therefore installs nothing, and every
+# job runs the engine itself.
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+      - run: npm ci --ignore-scripts
+      - run: npm test
+
+  conform:
+    # Builds readings from a seed, closes by elimination, and compares against whichever other route
+    # the case is in the regime for. A disagreement fails the job and prints the seed.
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        plant: [moulding, extrusion, blending]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+      - run: npm ci --ignore-scripts
+      - run: node src/cli/conform.js --plant=${{ matrix.plant }} --cases=6 --periods=1 --limit=9
+      - run: node src/cli/conform.js --plant=${{ matrix.plant }} --cases=4 --periods=1 --coverage=800000 --wild=1 --limit=9
+
+  gate:
+    # Closes each plant over a run of two periods and puts the answer, and the document it emits,
+    # through their checks.
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        plant: [moulding, extrusion, blending]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+      - run: npm ci --ignore-scripts
+      - run: node src/cli/verify.js --plant=${{ matrix.plant }} --periods=1
+      - run: node src/cli/emit.js --plant=${{ matrix.plant }} --periods=1 --out=.tmp/${{ matrix.plant }}.json
+
+  generated:
+    # The same checks on generated documents, so a shape the shipped plants happen not to contain is
+    # still covered.
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        seed: [3, 17, 41]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+      - run: npm ci --ignore-scripts
+      - run: node src/cli/conform.js --seed=${{ matrix.seed }} --lines=2 --cases=5 --periods=1 --limit=9
+      - run: node src/cli/verify.js --seed=${{ matrix.seed }} --lines=2 --periods=2
+      - run: node src/cli/require.js --seed=${{ matrix.seed }} --lines=2 --each=1000000
+
+  reports:
+    # Every command that prints a report, run on a shipped plant, so a report that throws fails a job
+    # rather than a page.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+      - run: npm ci --ignore-scripts
+      - run: node src/cli/close.js --plant=moulding --periods=1
+      - run: node src/cli/observe.js --plant=moulding --periods=1 --quick
+      - run: node src/cli/attribute.js --plant=moulding --periods=1
+      - run: node src/cli/detect.js --plant=moulding --periods=1 --wild=2 --depth=3
+      - run: node src/cli/generate.js --seed=5 --lines=2 --periods=2 --out=.tmp
+      - run: node src/cli/close.js --file=.tmp/plant-5-2.json --readings=.tmp/readings-5-2.json --periods=2
+
+  baseline:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+      - run: npm ci --ignore-scripts
+      - run: node src/cli/baseline.js --lines=3 --periods=2

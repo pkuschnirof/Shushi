@@ -9,7 +9,7 @@ fed back into the press that made it. A closing takes readings that are redundan
 satisfies conservation exactly, and reports every gram against the node it left.
 
 ```
-npm test                                           195 tests, no dependencies
+npm test                                           198 tests, no dependencies
 npm run close -- --plant=moulding --periods=1      the balance of a period
 npm run observe -- --plant=moulding                what the readings reach, and what they do not
 npm run detect -- --plant=moulding --wild=2        which reading is out of step, or whether mass left

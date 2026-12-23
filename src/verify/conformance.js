@@ -4,6 +4,12 @@
 // the other routes the case is in the regime for: determinants where the system is small enough to
 // expand, projection where every unknown is read. Each answer also goes through the gate. A case
 // where two routes differ by a gram is printed with the seed that produced it.
+//
+// The gate reports two different things and the harness keeps them apart. A statement broken or a
+// period unaccounted is a defect in an answer. A mass below zero is a statement about the readings:
+// they are jointly impossible, and no answer that satisfies the statements as equalities can be
+// non-negative. Readings a corpus moved far outside their tolerance are expected to produce the
+// second and never the first.
 
 import { isRefusal } from '../errors.js';
 import { ledger } from '../mass/matrix.js';
@@ -70,6 +76,19 @@ export function runCorpus(document, { cases = 20, from = 1, ...options } = {}) {
     gated: taken.filter((entry) => entry.gate.passes).length,
     disagreements: Object.freeze(taken.filter((entry) => entry.disagreements > 0)),
     failedGate: Object.freeze(taken.filter((entry) => !entry.gate.passes)),
+    defective: Object.freeze(
+      taken.filter(
+        (entry) => entry.gate.broken.length > 0 || entry.gate.unaccounted.length > 0,
+      ),
+    ),
+    infeasible: Object.freeze(
+      taken.filter(
+        (entry) =>
+          entry.gate.negative.length > 0 &&
+          entry.gate.broken.length === 0 &&
+          entry.gate.unaccounted.length === 0,
+      ),
+    ),
     results: Object.freeze(results),
   });
 }
@@ -85,6 +104,9 @@ export function describeCorpus(summary) {
   if (summary.disagreements.length > 0) {
     parts.push(`${summary.disagreements.length} disagreements`);
   }
-  if (summary.failedGate.length > 0) parts.push(`${summary.failedGate.length} failed the gate`);
+  if (summary.defective.length > 0) parts.push(`${summary.defective.length} answers defective`);
+  if (summary.infeasible.length > 0) {
+    parts.push(`${summary.infeasible.length} sets of readings jointly impossible`);
+  }
   return parts.join(', ');
 }

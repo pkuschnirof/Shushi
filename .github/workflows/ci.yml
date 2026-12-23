@@ -25,6 +25,7 @@ jobs:
     # the case is in the regime for. A disagreement fails the job and prints the seed.
     runs-on: ubuntu-latest
     strategy:
+      fail-fast: false
       matrix:
         plant: [moulding, extrusion, blending]
     steps:
@@ -41,6 +42,7 @@ jobs:
     # through their checks.
     runs-on: ubuntu-latest
     strategy:
+      fail-fast: false
       matrix:
         plant: [moulding, extrusion, blending]
     steps:
@@ -57,6 +59,7 @@ jobs:
     # still covered.
     runs-on: ubuntu-latest
     strategy:
+      fail-fast: false
       matrix:
         seed: [3, 17, 41]
     steps:

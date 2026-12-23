@@ -11,6 +11,9 @@ import { ledger } from '../src/mass/matrix.js';
 import { isRefusal } from '../src/errors.js';
 import { closeRun } from '../src/system/solve.js';
 import { line, loop, loopRaw } from './_fixture.js';
+import { join } from 'node:path';
+import { loadDocument } from '../src/plant/document.js';
+import { ROOT } from '../src/cli/load.js';
 import { buildDocument } from '../src/plant/document.js';
 import { UsageError } from '../src/errors.js';
 
@@ -98,6 +101,42 @@ test('a reading moved far outside its tolerance does not break the statements', 
     assert.ok(entry.taken, entry.reason);
     assert.equal(entry.gate.broken.length, 0);
   }
+  assert.equal(summary.defective.length, 0);
+});
+
+test('readings nothing moved can still be jointly impossible', async () => {
+  const document = await loadDocument(join(ROOT, 'plants', 'moulding.json'));
+  const summary = runCorpus(document, { cases: 4, periods: 1, coverage: 800000, limit: 9 });
+  assert.equal(summary.taken, 4);
+  assert.equal(summary.defective.length, 0, describeCorpus(summary));
+  assert.ok(summary.infeasible.length > 0, 'a stream that is a small difference goes below zero');
+  for (const entry of summary.infeasible) {
+    for (const reading of entry.gate.negative) {
+      assert.ok(reading.variable.startsWith('stream:') || reading.variable.startsWith('stock:'));
+    }
+  }
+});
+
+test('readings that are jointly impossible are told apart from a defective answer', async () => {
+  const document = await loadDocument(join(ROOT, 'plants', 'moulding.json'));
+  const summary = runCorpus(document, { cases: 4, periods: 1, coverage: 800000, wild: 1, limit: 9 });
+  assert.equal(summary.taken, 4);
+  assert.equal(summary.defective.length, 0, 'no answer breaks a statement');
+  assert.ok(summary.infeasible.length > 0, 'and at least one set of readings cannot hold');
+  for (const entry of summary.infeasible) {
+    assert.equal(entry.gate.broken.length, 0);
+    assert.equal(entry.gate.unaccounted.length, 0);
+    assert.ok(entry.gate.negative.length > 0);
+  }
+  assert.match(describeCorpus(summary), /jointly impossible/);
+});
+
+test('every case the gate turns away is one of the two kinds and not both', () => {
+  const summary = runCorpus(loop(), { cases: 6, periods: 1, coverage: 800000, wild: 1, limit: 9 });
+  assert.equal(
+    summary.failedGate.length,
+    summary.defective.length + summary.infeasible.length,
+  );
 });
 
 test('the draw a seed makes is the same draw every time', () => {

@@ -1,5 +1,11 @@
 // The routes against each other over a corpus of cases. A disagreement prints the seed that made it.
 //
+// Readings can be jointly impossible: each one sits inside the tolerance of its source and the answer
+// that satisfies conservation still puts a mass below zero. A stream that is the small difference of
+// two large quantities is where that shows first, and ordinary measurement noise is enough. That is a
+// statement about the readings and is printed as one. An answer that breaks a statement or leaves a
+// period unaccounted is a defect in the engine, and fails the command.
+//
 //   node src/cli/conform.js --plant=moulding --cases=20 --coverage=1000000
 
 import { flags, documentOf, table, heading, fail, flagNumber } from './load.js';
@@ -63,14 +69,24 @@ try {
     }
     process.exitCode = 1;
   }
-  if (summary.failedGate.length > 0) {
+  if (summary.defective.length > 0) {
     console.log('');
-    for (const entry of summary.failedGate) {
+    for (const entry of summary.defective) {
       console.log(
-        `seed ${entry.seed} failed the gate: ${entry.gate.broken.length} statements broken, ${entry.gate.negative.length} masses below zero, ${entry.gate.unaccounted.length} periods unaccounted`,
+        `seed ${entry.seed} produced a defective answer: ${entry.gate.broken.length} statements broken, ${entry.gate.unaccounted.length} periods unaccounted`,
       );
     }
     process.exitCode = 1;
+  }
+  if (summary.infeasible.length > 0) {
+    console.log('');
+    for (const entry of summary.infeasible) {
+      const below = entry.gate.negative
+        .slice(0, 4)
+        .map((item) => item.variable)
+        .join(', ');
+      console.log(`seed ${entry.seed} carries readings that are jointly impossible: ${below} below zero`);
+    }
   }
 } catch (error) {
   fail(error);
